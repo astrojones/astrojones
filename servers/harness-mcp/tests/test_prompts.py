@@ -15,6 +15,8 @@ from __future__ import annotations
 import asyncio
 import json
 
+from fastmcp.prompts import PromptResult
+from mcp.types import TextContent
 from repo_agent_harness import server
 
 # Names that must always be exposed. Adding a new prompt is a deliberate
@@ -77,8 +79,13 @@ def test_repo_prompt_get_bodies_match_prompt_registry():
     """
     body = server.repo_prompt_get("feature")["body"]
     descriptor = asyncio.run(server.mcp.get_prompt("feature"))
+    assert descriptor is not None
     rendered = asyncio.run(descriptor.render())
-    rendered_text = rendered.messages[0].content.text
+    assert isinstance(rendered, PromptResult)
+    message = rendered.messages[0]
+    assert not isinstance(message, str)
+    assert isinstance(message.content, TextContent)
+    rendered_text = message.content.text
     assert rendered_text == body
 
 

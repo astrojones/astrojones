@@ -10,7 +10,7 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:  # keep the package importable in minimal (hook) environments
-    yaml = None  # ty: ignore[invalid-assignment]
+    yaml = None
 
 DEFAULT_SECRET_PATHS = [
     ".env",
@@ -55,16 +55,25 @@ def _resolve(root: str | Path) -> Path | None:
     return next((p for p in candidates if yaml is not None and p.is_file()), None)
 
 
+def _require_yaml():
+    """Return the optional PyYAML module, raising if it is unavailable."""
+    if yaml is None:
+        msg = "PyYAML is required to read secrets.yml"
+        raise RuntimeError(msg)
+    return yaml
+
+
 def _read(path: Path) -> dict:
     """Parse a secrets.yml; an empty document reads as an empty mapping.
 
     A valid-YAML non-mapping document (list/scalar) raises YAMLError so that both
     load's callers and validate treat it like any other unreadable file.
     """
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    mod = _require_yaml()
+    data = mod.safe_load(path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
         msg = f"expected a mapping, got {type(data).__name__}"
-        raise yaml.YAMLError(msg)
+        raise mod.YAMLError(msg)
     return data
 
 
@@ -97,9 +106,10 @@ def validate(root: str | Path) -> list[str]:
     path = _resolve(root)
     if path is None:
         return []
+    mod = _require_yaml()
     try:
         data = _read(path)
-    except (yaml.YAMLError, OSError) as err:
+    except (mod.YAMLError, OSError) as err:
         return [f"secrets.yml ({path}): unreadable ({err})"]
     problems = []
     for pat in data.get("redact_patterns") or []:

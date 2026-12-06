@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from importlib.resources.abc import Traversable
 
 SECTION_BEGIN = "<!-- repo-agent-harness:section:begin -->"
 SECTION_END = "<!-- repo-agent-harness:section:end -->"
@@ -48,11 +49,11 @@ def harness_spec(pin: str | None = None) -> str:
     return f"git+{_REPO_URL}{rev}#subdirectory=servers/harness-mcp"
 
 
-def _templates():
+def _templates() -> Traversable:
     return files("repo_agent_harness") / "templates"
 
 
-def _walk(trav, prefix: str = "") -> Iterator[tuple[str, object]]:
+def _walk(trav: Traversable, prefix: str = "") -> Iterator[tuple[str, Traversable]]:
     for entry in trav.iterdir():
         rel = f"{prefix}{entry.name}"
         if entry.is_dir():
