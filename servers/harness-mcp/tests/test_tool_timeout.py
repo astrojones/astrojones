@@ -85,7 +85,7 @@ async def test_sibling_tool_stays_responsive_during_slow_dispatch(server_fixture
             )
         # The slow call surfaced an error (timeout), the fast sibling resolved normally.
         assert isinstance(slow, Exception) or getattr(slow, "is_error", False)
-        assert not isinstance(fast, Exception)
+        assert not isinstance(fast, BaseException)
         assert getattr(fast, "is_error", False) is False
         assert fast.data.get("branch")
     finally:

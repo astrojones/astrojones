@@ -57,11 +57,12 @@ def test_res_impact_resource(repo, monkeypatch):
 # ---------------------------------------------------------------------- param aliases
 
 
-def _run_tool(name: str, args: dict) -> dict:
+def _run_tool(name: str, args: dict) -> dict | None:
     import asyncio
 
-    async def go() -> dict:
+    async def go() -> dict | None:
         tool = await server.mcp.get_tool(name)
+        assert tool is not None
         return (await tool.run(args)).structured_content
 
     return asyncio.run(go())
@@ -72,7 +73,9 @@ def test_repo_tool_schemas_advertise_only_canonical_names():
     import asyncio
 
     async def props(name: str) -> set[str]:
-        return set((await server.mcp.get_tool(name)).parameters.get("properties", {}))
+        tool = await server.mcp.get_tool(name)
+        assert tool is not None
+        return set(tool.parameters.get("properties", {}))
 
     assert asyncio.run(props("repo_read_range")) == {"path", "start_line", "end_line"}
     text = asyncio.run(props("repo_search_text"))
@@ -115,4 +118,5 @@ def test_symbols_overview_schema_is_flat():
 def test_symbols_overview_accepts_flat_params(repo, monkeypatch):
     monkeypatch.chdir(repo)
     out = _run_tool("repo_symbols_overview", {"path": "src", "limit": 50})
+    assert out is not None
     assert "symbols" in out and "error" not in out

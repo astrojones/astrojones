@@ -37,7 +37,7 @@ dev = [
     "pytest-cov>=5.0",
     "pytest-timeout>=2.3",
     "ruff>=0.9",
-    "ty>=0.0.29",
+    "ty>=1.2.0",
 ]
 
 [tool.hatch.metadata]
@@ -184,7 +184,7 @@ convention = "google"
 # ty
 # ---------------------------------------------------------------------------
 [tool.ty.rules]
-unresolved-import = "error"
+import-not-found = "error"
 unresolved-reference = "error"
 invalid-assignment = "error"
 

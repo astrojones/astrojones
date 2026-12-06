@@ -46,7 +46,7 @@ from repo_agent_harness import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncGenerator
 
     from fastmcp.server.middleware import CallNext
     from fastmcp.tools import ToolResult
@@ -65,7 +65,7 @@ async def _cancel(task: asyncio.Task | None) -> None:
 
 
 @asynccontextmanager
-async def _lifespan(app: FastMCP) -> AsyncIterator[dict]:
+async def _lifespan(app: FastMCP) -> AsyncGenerator[dict]:
     """Run the worktree watcher and the perception daemon for the server's lifetime.
 
     The watcher marks the health cache stale on worktree changes; checks only ever run on
